@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>半导体产业链地图</title>
-<meta name="description" content="从芯片设备、造芯片、芯片公司到服务器、云和 AI 应用，89 家公司谁供货给谁；点一家公司看它的供应商和客户。">
+<meta name="description" content="从芯片设备、造芯片、芯片公司到服务器、云和 AI 应用，90 家公司谁供货给谁；点一家公司看它的供应商和客户。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -204,6 +204,7 @@ C('TOKYO','东京电子','equip','X:日股','日本最大的半导体设备商�
 C('ENTG','恩特格里斯','mat','','高纯化学品、过滤器和晶圆搬运材料');
 C('LIN','林德','mat','','工业气体，晶圆厂要用大量高纯气体（半导体只是它的一部分生意）');
 C('SHINETSU','信越化学','mat','X:日股','全球最大的硅片厂，芯片就做在硅片上');
+C('AXTI','AXT','mat','','磷化铟衬底：光模块里的激光器芯片就做在这种片子上（也做砷化镓、锗衬底）','工厂在中国（北京通美）。2025 年 2 月中国把磷化铟列入出口管制，出口要逐单申请许可证，出货快慢看批证速度。AI 光模块需求暴增，订单远超产能，2026 年扩产一倍；2026 年 7 月和 Lumentum 签长约到 2031 年，对方分两笔付 8700 万美元订金。');
 C('TSM','台积电','foundry','ADR','全球最大晶圆代工厂，几乎所有先进 AI 芯片都由它制造','还做 CoWoS 先进封装（把 GPU 和 HBM 拼到一起），这是 AI 芯片产能的关键瓶颈',['pack']);
 C('SAMSUNG','三星电子','foundry','X:韩股','既做晶圆代工，也是存储芯片大厂（HBM、内存、闪存），还卖手机','',['memory']);
 C('GFS','格芯','foundry','','成熟制程代工：汽车、射频、工业芯片，不做最先进的 AI 芯片');
@@ -283,7 +284,7 @@ C('ADBE','Adobe','app','','PS 等创意软件，加了 AI 生成（Firefly）');
 C('APP','AppLovin','app','','用 AI 做手游和电商的广告投放');
 B('eda','aichip','设计软件、IP');B('eda','cpu','设计软件、IP');B('eda','mobile','设计软件、IP');
 B('equip','foundry','制造设备');B('equip','memory','制造设备');B('equip','pack','封装测试设备');B('equip','cpu','英特尔自有工厂');B('equip','mobile','自有工厂买设备');
-B('mat','foundry','硅片、化学品、气体');B('mat','memory','硅片、化学品、气体');
+B('mat','foundry','硅片、化学品、气体');B('mat','memory','硅片、化学品、气体');B('mat','optic','磷化铟衬底');
 B('foundry','aichip','代工');B('foundry','cpu','代工');B('foundry','mobile','代工');B('foundry','device','苹果等自研芯片代工');
 B('memory','aichip','HBM');B('memory','server','内存、固态硬盘');B('memory','device','手机电脑的内存闪存');
 B('pack','aichip','封装测试');B('pack','mobile','封装测试');
@@ -303,6 +304,7 @@ E('KLAC','TSM','检测量测');E('KLAC','SAMSUNG','检测量测');E('KLAC','INTC
 E('TER','#pack','测试机');E('TER','#mobile','测试机');
 E('TOKYO','TSM','涂胶显影、刻蚀');E('TOKYO','SAMSUNG','涂胶显影、刻蚀');E('TOKYO','SKHY','刻蚀、沉积');E('TOKYO','MU','刻蚀、沉积');
 E('ENTG','#foundry','高纯材料');E('ENTG','#memory','高纯材料');E('LIN','#foundry','高纯气体');E('SHINETSU','#foundry','硅片');E('SHINETSU','#memory','硅片');
+E('AXTI','LITE','磷化铟衬底（2026-07 签长约到 2031 年）');E('AXTI','#optic','磷化铟衬底，做激光器芯片');
 E('TSM','NVDA','代工+CoWoS 封装');E('TSM','AMD','代工+封装');E('TSM','AVGO','代工');E('TSM','MRVL','代工');E('TSM','CBRS','代工');E('TSM','QCOM','代工');E('TSM','AAPL','A/M 系列芯片');E('TSM','INTC','部分芯片外包');E('TSM','ALAB','代工');E('TSM','TSLA','AI5 芯片');
 E('SAMSUNG','TSLA','AI 芯片代工');E('SAMSUNG','NVDA','HBM');E('SAMSUNG','AMD','HBM');E('SAMSUNG','#device','内存、闪存');
 E('INTC','MSFT','18A 代工');E('GFS','#mobile','成熟制程代工');E('UMC','#mobile','成熟制程代工');
