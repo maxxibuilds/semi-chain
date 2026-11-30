@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>半导体产业链地图</title>
+<meta name="description" content="从芯片设备、造芯片、芯片公司到服务器、云和 AI 应用，89 家公司谁供货给谁；点一家公司看它的供应商和客户。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* VOICE work：券商研报式产业链图谱，给自己看懂、也能转给别人
+   IDEA 研报里的产业链图谱：上游在左、下游在右，一栏一个环节，格子里是公司
+   PICTURE 整张链条地图；点一家公司，画出它的供应商(蓝线)和客户(橙线)
+   COLOUR 白底、近黑字、钴蓝 #1240e0 领、橙色标下游、淡蓝 #eef2ff 区块
+   TYPE Space Grotesk(代码、标题) + Inter + 系统中文黑体
+   LAYOUT 宽屏：标题条，说明+详情卡一行，下面 6 栏+电力带；<1240 各环节竖排成横带；手机详情卡吸顶 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ecf6);--mut:light-dark(#566078,#9aa3b8);--line:light-dark(#d3d9e8,#28324f);--zone:light-dark(#eef2ff,#111834);--chip:light-dark(#ffffff,#0d1226);--up:light-dark(#1240e0,#7d9bff);--dn:light-dark(#d4470c,#ff9150);--upbg:light-dark(#dde6ff,#1b2c6e);--dnbg:light-dark(#ffe6d6,#4d250f);--strip:#1240e0}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+.wrap{padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+.strip{background:var(--strip);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:14px;display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;justify-content:space-between}
+.strip h1{margin:0;font:700 clamp(26px,3vw,38px)/1.1 "Space Grotesk","Microsoft YaHei",sans-serif;letter-spacing:-.02em}
+.strip small{font-size:13px;opacity:.9}
+.page{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"intro card" "map map";gap:16px 32px;padding-block:18px 26px;align-items:start}
+.intro{grid-area:intro}
+.lede{margin:0 0 12px;font-size:16px;max-width:44em}
+.lede b{font-weight:600}
+.k{padding:0 4px;border-radius:4px;font-weight:600}
+.k.up{background:var(--upbg);color:var(--up)}
+.k.dn{background:var(--dnbg);color:var(--dn)}
+.tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+#q{font:16px Inter,"Microsoft YaHei",sans-serif;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);width:min(100%,290px)}
+#q:focus{outline:2px solid var(--strip);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:14px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px;border:1px solid var(--line)}
+.flow{margin:12px 0 0;font-size:13px;color:var(--mut);max-width:44em}
+.card{grid-area:card;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--chip)}
+.ch{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.ch .tk{font:700 26px/1 "Space Grotesk",sans-serif}
+.ch h3{margin:0;font-size:20px;line-height:1.2}
+.mk{font-size:13px;padding:0 6px;border-radius:4px;border:1px solid var(--line);color:var(--mut)}
+.mk.new{border-color:var(--dn);color:var(--dn)}
+.where{margin:4px 0 6px;font-size:13px;color:var(--mut)}
+.lk{all:unset;cursor:pointer;color:var(--up);text-decoration:underline;text-underline-offset:2px}
+.desc{margin:0 0 6px;font-size:15px}
+.rl{margin-top:8px}
+.rl h4{margin:0 0 5px;font-size:13px;font-weight:600}
+.rl.up h4{color:var(--up)}
+.rl.dn h4{color:var(--dn)}
+.rl h4 em{font-style:normal;font-weight:400;color:var(--mut);margin-left:6px}
+.pills{display:flex;flex-wrap:wrap;gap:5px}
+.pill{font:13px/1.3 Inter,"Microsoft YaHei",sans-serif;display:inline-flex;gap:5px;align-items:baseline;padding:3px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+.pill b{font-family:"Space Grotesk","Microsoft YaHei",sans-serif;font-weight:600}
+.pill span{color:var(--mut)}
+.rl.up .pill{border-color:color-mix(in srgb,var(--up) 50%,var(--line))}
+.rl.dn .pill{border-color:color-mix(in srgb,var(--dn) 50%,var(--line))}
+.pill.txt{cursor:default;border-style:dashed}
+.pill:not(.txt):hover{border-color:var(--ink)}
+.none{margin:0;font-size:13px;color:var(--mut)}
+.x{margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+.map{grid-area:map;position:relative;display:grid;gap:12px 26px;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:"c1 c2 c3 c4 c5 c6" "c1 c2 c3 c4 pw pw";align-items:start}
+#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+#wires path{fill:none;stroke-width:1.5;opacity:.8}
+.stage{display:flex;flex-direction:column;gap:8px}
+.sh{position:relative;z-index:2}
+.sh h2{margin:0;display:flex;gap:6px;align-items:baseline;font:700 17px/1.2 "Space Grotesk","Microsoft YaHei",sans-serif}
+.sh p{margin:2px 0 0;font-size:13px;line-height:1.35;color:var(--mut)}
+.ar::before{content:"→";color:var(--strip)}
+.stage[data-st=pw] .ar::before{content:"↑ 接进机房";font-size:13px}
+.stage[data-st=c6] .ar{display:none}
+.blocks{display:flex;flex-direction:column;gap:8px}
+.stage[data-st=pw] .blocks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.blk{background:var(--zone);border:1.5px solid transparent;border-radius:10px;padding:7px 7px 8px}
+.bh{all:unset;position:relative;z-index:2;display:block;cursor:pointer;margin-bottom:6px;border-radius:4px}
+.bh b{display:block;font-size:14px}
+.bh span{display:block;font-size:13px;line-height:1.35;color:var(--mut)}
+.bh:hover b{text-decoration:underline;text-underline-offset:2px}
+.bh:focus-visible,.chip:focus-visible,.pill:focus-visible{outline:2px solid var(--strip);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{position:relative;z-index:2;font:13px/1.25 Inter,"Microsoft YaHei",sans-serif;display:inline-flex;gap:4px;align-items:baseline;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--chip);color:var(--ink);cursor:pointer;transition:opacity .15s,background-color .15s}
+.chip b{font-family:"Space Grotesk",sans-serif;font-weight:600}
+.chip span,.chip i{color:var(--mut);font-style:normal}
+.chip .nw{color:var(--dn);font-weight:700}
+.chip.xo{border-style:dashed}
+.chip.gh{border-style:dotted}
+.chip:hover{border-color:var(--ink)}
+.chip.sel{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip.sel span,.chip.sel i,.chip.sel .nw{color:var(--bg)}
+.chip.up{background:var(--upbg);border-color:var(--up)}
+.chip.dn{background:var(--dnbg);border-color:var(--dn)}
+.chip.both{background:linear-gradient(90deg,var(--upbg) 50%,var(--dnbg) 50%);border-color:var(--ink)}
+.chip.dim{opacity:.28}
+.chip.hit{outline:2px solid var(--strip);outline-offset:1px;opacity:1}
+.blk.bsel{border-color:var(--ink)}
+.blk.bup{border-color:var(--up)}
+.blk.bdn{border-color:var(--dn)}
+.notes{padding-block:6px 28px;border-top:1px solid var(--line)}
+.notes h2{font:700 22px/1.2 "Space Grotesk","Microsoft YaHei",sans-serif;margin:20px 0 12px}
+.ng{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 32px}
+.ng p{margin:0;padding-top:10px;border-top:2px solid var(--ink);font-size:15px}
+.ng p b{display:block;margin-bottom:2px}
+.src{margin:18px 0 0;font-size:13px;color:var(--mut);max-width:70em}
+@media (max-width:1239px){
+.map{grid-template-columns:minmax(0,1fr);grid-template-areas:"c1" "c2" "c3" "c4" "pw" "c5" "c6";gap:18px}
+.blocks,.stage[data-st=pw] .blocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.ar::before{content:"↓"}
+.stage[data-st=pw] .ar::before{content:"↓ 和上面的机器一起接进机房"}
+.ng{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:899px){
+.page{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "card" "map"}
+.card{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;max-height:42vh;overflow:auto;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+}
+@media (max-width:600px){.ng{grid-template-columns:minmax(0,1fr)}.ch .tk{font-size:22px}}
+@media (prefers-reduced-motion:reduce){.chip{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="strip wrap">
+  <h1>半导体产业链地图</h1>
+  <small>资料截至 2026 年 11 月 30 日的公开报道，不构成投资建议</small>
+</header>
+
+<main class="page wrap">
+  <div class="intro">
+    <p class="lede">一块 AI 芯片从图纸到被你用上，要经过 <b>工具与原料 → 造芯片 → 芯片公司 → 装成机器 → 机房与云 → AI 与用户</b>，电力从旁边接进机房。点任意公司，看它的<span class="k up">上游（供应商）</span>和<span class="k dn">下游（客户）</span>；点板块标题，看整块有谁、接谁。</p>
+    <div class="tools">
+      <input id="q" type="search" placeholder="搜代码或名字，如 CEG、台积电" autocomplete="off" aria-label="搜索公司">
+      <div class="legend">
+        <span><i style="background:var(--upbg);border-color:var(--up)"></i>上游</span>
+        <span><i style="background:var(--dnbg);border-color:var(--dn)"></i>下游</span>
+        <span><i style="border-style:dashed"></i>非美股或未上市</span>
+        <span><i style="border-style:dotted"></i>兼做这块</span>
+        <span><b style="color:var(--dn)">新</b> 2026 年新上市</span>
+      </div>
+    </div>
+    <p class="flow">钱是倒着流的：用户付钱给 AI 应用，应用租云厂的算力，云厂买服务器和电，服务器厂买芯片，芯片公司付钱给台积电，台积电买 ASML 的光刻机。所以云厂每季度公布的资本开支，是整条链的总水龙头。</p>
+  </div>
+  <aside class="card" id="card" aria-live="polite"></aside>
+  <div class="map" id="map"><svg id="wires" aria-hidden="true"></svg></div>
+</main>
+
+<section class="notes wrap">
+  <h2>几个容易搞混的地方</h2>
+  <div class="ng">
+    <p><b>SMCI 不是做封装的</b>芯片封装是台积电的 CoWoS、日月光、安靠在做，把 GPU 和 HBM 拼成一颗芯片。超微、戴尔、富士康做的是下一步：把芯片、内存、网卡装成服务器和整机柜。</p>
+    <p><b>英伟达只设计、不制造</b>图纸交给台积电造，HBM 从 SK 海力士、美光、三星买，在台积电封装好，再卖给装机厂和云厂。它还卖交换机和网卡，所以也算网络公司。</p>
+    <p><b>博通、迈威尔是帮大厂做自研芯片的</b>谷歌 TPU、Meta MTIA、OpenAI 自研芯片靠博通，亚马逊 Trainium、微软 Maia 有迈威尔参与。它们同时是网络芯片大户。</p>
+    <p><b>台积电一家占了两个关键位置</b>先进制程代工几乎是独一份，CoWoS 先进封装又是 AI 芯片产能的瓶颈，所以图上它在代工和封装两块都出现。</p>
+    <p><b>电正在变成瓶颈</b>新建的 AI 机房动辄要几百兆瓦到上吉瓦的电，接电要排队好几年。所以核电（CEG、TLN、VST）、燃气轮机（GEV）、配电散热（VRT、ETN）和地方电网也跟着 AI 走。</p>
+    <p><b>2026 年新上市的几家</b>Cerebras（CBRS，5 月）、SpaceX（SPCX，6 月，2 月已并入 xAI）、SK 海力士美国 ADR（SKHY，7 月）、Anthropic（ANT，11 月 19 日）。OpenAI 已秘密递表，但还没上市。</p>
+  </div>
+  <p class="src">线只画了公开报道过的主要供需关系，不是全部客户；同一板块的通用关系（比如所有芯片公司都用新思、Cadence 的设计软件）画成连到整块。投资持股（如英伟达、微软投资 Anthropic）写在公司说明里，不画成线。</p>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const CO={},ED=[],BE=[];
+const C=(id,n,b,m,d,x,also)=>{CO[id]={id,n,b,m:m||'',d,x:x||'',also:also||[]}};
+const E=(a,b,l)=>ED.push([a,b,l||'']);
+const B=(a,b,l)=>BE.push([a,b,l||'']);
+const STAGES=[
+ {id:'c1',n:'工具与原料',s:'卖给造芯片的厂',b:['eda','equip','mat']},
+ {id:'c2',n:'造芯片',s:'代工、存储、封装，加上光通信零件',b:['foundry','memory','pack','optic']},
+ {id:'c3',n:'芯片公司',s:'设计芯片，卖给装机厂和云厂',b:['aichip','cpu','mobile']},
+ {id:'c4',n:'装成机器',s:'把芯片装进服务器、交换机、手机',b:['server','network','storage','device']},
+ {id:'c5',n:'机房与云',s:'买机器、接上电，出租算力',b:['cloud']},
+ {id:'c6',n:'AI 与用户',s:'租算力做模型，做成产品卖给用户',b:['model','app']},
+ {id:'pw',n:'电力',s:'机房的另一条供应线，越来越像瓶颈',b:['powereq','gen','grid']}];
+const BLK={
+ eda:{n:'设计软件 / IP',d:'画芯片图纸的软件，和可授权的芯片架构'},
+ equip:{n:'制造设备',d:'光刻、刻蚀、沉积、检测、测试机'},
+ mat:{n:'材料',d:'硅片、高纯化学品和气体'},
+ foundry:{n:'晶圆代工',d:'按芯片公司的图纸把芯片造出来'},
+ memory:{n:'存储芯片',d:'HBM（贴在 GPU 旁的高速内存）、内存、闪存'},
+ pack:{n:'封装测试',d:'把芯片封装起来、测好坏'},
+ optic:{n:'光通信与连接',d:'光模块、激光器、光纤、连接器、铜缆'},
+ aichip:{n:'AI 算力芯片',d:'GPU，和帮大厂定制的 AI 芯片'},
+ cpu:{n:'CPU、互联、供电芯片',d:'服务器里 GPU 之外的关键芯片'},
+ mobile:{n:'手机、汽车、工业芯片',d:'不在 AI 机房这条线上的半导体'},
+ server:{n:'AI 服务器',d:'把 GPU、CPU、内存装成整机柜'},
+ network:{n:'网络设备',d:'交换机，把成千上万块 GPU 连起来'},
+ storage:{n:'硬盘与存储',d:'机械硬盘和企业存储系统'},
+ device:{n:'手机、电脑、汽车',d:'芯片的另一大去处',end:['消费者','买手机、电脑、车']},
+ cloud:{n:'云厂与数据中心',d:'买服务器、建机房，算力出租或自用'},
+ powereq:{n:'供电散热设备',d:'配电、UPS、液冷、发电机组'},
+ gen:{n:'发电',d:'核电、燃气、风光，签长约卖电'},
+ grid:{n:'电网（公用事业）',d:'把电送进机房的地方电网'},
+ model:{n:'AI 大模型',d:'租算力训练和运行大模型',end:['企业和个人用户','订阅费、API 费']},
+ app:{n:'AI 软件与应用',d:'把模型做成产品卖出去',end:['企业和个人用户','订阅费、软件费']}};
+C('SNPS','新思','eda','','EDA 芯片设计软件和 IP 龙头，几乎所有芯片公司都要用','2025 年完成收购仿真软件公司 Ansys');
+C('CDNS','Cadence','eda','','EDA 芯片设计软件双寡头之一，和新思平分市场');
+C('ARM','安谋','eda','','不造芯片，卖 CPU 架构授权，按出货量收版税','软银控股。英伟达 Grace、亚马逊 Graviton、谷歌 Axion、微软 Cobalt、苹果和高通的芯片都基于 Arm',['cpu']);
+C('ASML','阿斯麦','equip','ADR','光刻机，最先进的 EUV 光刻机全球只有它能造');
+C('AMAT','应用材料','equip','','最大的半导体设备商，沉积、刻蚀等设备都做');
+C('LRCX','泛林','equip','','刻蚀和沉积设备，存储芯片厂的核心供应商');
+C('KLAC','科磊','equip','','检测和量测设备，帮晶圆厂找缺陷、提良率');
+C('TER','泰瑞达','equip','','芯片测试机，芯片出厂前测好坏');
+C('TOKYO','东京电子','equip','X:日股','日本最大的半导体设备商：涂胶显影、刻蚀、沉积','日股代码 8035；注意美股代码 TEL 是泰科电子，不是它');
+C('ENTG','恩特格里斯','mat','','高纯化学品、过滤器和晶圆搬运材料');
+C('LIN','林德','mat','','工业气体，晶圆厂要用大量高纯气体（半导体只是它的一部分生意）');
+C('SHINETSU','信越化学','mat','X:日股','全球最大的硅片厂，芯片就做在硅片上');
+C('TSM','台积电','foundry','ADR','全球最大晶圆代工厂，几乎所有先进 AI 芯片都由它制造','还做 CoWoS 先进封装（把 GPU 和 HBM 拼到一起），这是 AI 芯片产能的关键瓶颈',['pack']);
+C('SAMSUNG','三星电子','foundry','X:韩股','既做晶圆代工，也是存储芯片大厂（HBM、内存、闪存），还卖手机','',['memory']);
+C('GFS','格芯','foundry','','成熟制程代工：汽车、射频、工业芯片，不做最先进的 AI 芯片');
+C('UMC','联电','foundry','ADR','台湾的成熟制程代工厂');
+C('MU','美光','memory','','美国唯一的存储大厂：HBM、内存、固态硬盘');
+C('SKHY','SK海力士','memory','N:2026-07 ADR上市','HBM 龙头，英伟达 GPU 的主力 HBM 供应商','2026 年 7 月在纳斯达克挂牌 ADR（SKHY），主上市地仍在韩国');
+C('SNDK','闪迪','memory','','NAND 闪存和固态硬盘，2025 年从西部数据分拆上市');
+C('ASX','日月光','pack','ADR','全球最大的封装测试厂');
+C('AMKR','安靠','pack','','美国最大的封测厂，在亚利桑那建先进封装厂');
+C('COHR','Coherent','optic','','光模块和激光器：机房里连 GPU 和交换机的光通信');
+C('LITE','Lumentum','optic','','激光器芯片和光器件，卖给光模块厂和云厂');
+C('FN','Fabrinet','optic','','光通信代工厂，给英伟达、思科等代工光模块');
+C('INNOLIGHT','中际旭创','optic','X:A股','全球最大的高速光模块厂之一，供英伟达和谷歌','A 股代码 300308');
+C('GLW','康宁','optic','','光纤光缆（机房布线），也做手机玻璃');
+C('APH','安费诺','optic','','连接器和线缆，英伟达整机柜里的铜缆背板就有它');
+C('TEL','泰科电子','optic','','连接器和传感器，汽车和工业为主，也做机房连接','美股 TEL 是泰科电子（TE Connectivity），不是东京电子');
+C('NVDA','英伟达','aichip','','AI 芯片（GPU）龙头：只设计不制造，卖 GPU、整机柜方案和网络设备','还卖交换机、网卡和 NVLink 互联；投资了 OpenAI、Anthropic、英特尔等');
+C('AMD','AMD','aichip','','GPU 第二名（MI 系列），也是服务器 CPU（EPYC）主力','',['cpu']);
+C('AVGO','博通','aichip','','帮大厂定制 AI 芯片（ASIC），也是网络交换芯片龙头','谷歌 TPU、Meta MTIA、OpenAI 自研芯片都靠它；Anthropic 通过它采购谷歌 TPU 整机柜');
+C('MRVL','迈威尔','aichip','','定制 AI 芯片和光通信 DSP 芯片，帮亚马逊、微软做自研芯片');
+C('CBRS','Cerebras','aichip','N:2026-05上市','做整片晶圆大小的 AI 芯片，主打推理，和英伟达抢客户','OpenAI 签了大单租用它的推理算力');
+C('INTC','英特尔','cpu','','服务器和 PC 的 x86 CPU，自己有工厂，也在做对外代工','英伟达 2025 年入股并和它合作开发芯片',['foundry']);
+C('ALAB','Astera Labs','cpu','','服务器里的高速互联芯片（PCIe、CXL），让 GPU、CPU、内存传得更快');
+C('CRDO','Credo','cpu','','有源铜缆（AEC）和高速传输芯片，连接机柜里的服务器');
+C('MPWR','芯源系统','cpu','','电源管理芯片，给 GPU 和服务器主板供电');
+C('QCOM','高通','mobile','','手机芯片（骁龙）和基带龙头，也在做 PC、汽车和数据中心 AI 芯片');
+C('TXN','德州仪器','mobile','','模拟芯片龙头，自己有工厂，用在汽车、工业和各种电子设备');
+C('ADI','亚德诺','mobile','','高端模拟和混合信号芯片：工业、汽车、通信');
+C('MCHP','微芯','mobile','','单片机（MCU）和模拟芯片，工业和汽车');
+C('NXPI','恩智浦','mobile','','汽车芯片龙头之一，也做工业和物联网芯片');
+C('ON','安森美','mobile','','功率芯片和碳化硅，主要用在电动车和工业');
+C('SWKS','思佳讯','mobile','','手机射频芯片，苹果是最大客户','2025 年 10 月宣布与 Qorvo 合并');
+C('QRVO','Qorvo','mobile','','射频芯片：手机、国防、通信');
+C('SMCI','超微电脑','server','','把 GPU、CPU、内存装成服务器和整机柜（组装集成，不是芯片封装）','常被说成“封装”，其实是装整机；擅长液冷机柜、出货快');
+C('DELL','戴尔','server','','AI 服务器和整机柜，也卖 PC');
+C('HPE','慧与','server','','服务器、超算和网络设备（2025 年收购了瞻博 Juniper）');
+C('CLS','Celestica','server','','代工交换机和服务器，谷歌是大客户');
+C('HONHAI','鸿海/富士康','server','X:台股','全球最大电子代工厂：英伟达整机柜的主要组装商，也组装 iPhone','台股代码 2317');
+C('QUANTA','广达','server','X:台股','服务器代工（ODM），直接给大云厂做定制服务器','台股代码 2382');
+C('ANET','Arista','network','','数据中心交换机，Meta 和微软是最大客户');
+C('CSCO','思科','network','','交换机和路由器老大，也在拿 AI 机房的网络订单');
+C('WDC','西部数据','storage','','大容量机械硬盘，云厂存数据用');
+C('STX','希捷','storage','','大容量机械硬盘');
+C('NTAP','NetApp','storage','','企业级存储系统和数据管理');
+C('AAPL','苹果','device','','手机和电脑；自己设计芯片，交台积电制造');
+C('HPQ','惠普','device','','PC 和打印机');
+C('TSLA','特斯拉','device','','电动车，也自研 AI 芯片，交三星和台积电代工');
+C('MSFT','微软','cloud','','Azure 云，AI 算力最大的买家之一','OpenAI 大股东，也投资了 Anthropic；Copilot 是它的 AI 应用',['app']);
+C('AMZN','亚马逊','cloud','','AWS 云，自研 Trainium 芯片','Anthropic 的大股东和主要算力来源');
+C('GOOGL','谷歌','cloud','','谷歌云加自研 TPU 芯片，自己也做 Gemini 大模型','Anthropic 的大股东之一',['model']);
+C('META','Meta','cloud','','自建机房自己用（推荐、广告、Llama 模型），不对外出租','',['model']);
+C('ORCL','甲骨文','cloud','','OCI 云，给 OpenAI 建“星际之门”数据中心');
+C('CRWV','CoreWeave','cloud','','“新云”：专门出租英伟达 GPU 算力','英伟达持有它的股份');
+C('NBIS','Nebius','cloud','','“新云”：出租 GPU 算力，客户有微软、Meta');
+C('EQIX','Equinix','cloud','','数据中心房东：出租机房、机柜和网络互联');
+C('DLR','数字房地产','cloud','','数据中心房东：给云厂建机房再出租');
+C('VRT','Vertiv','powereq','','机房供电和散热：UPS、配电、液冷');
+C('ETN','伊顿','powereq','','配电设备：变压器、开关柜、UPS');
+C('GEV','GE Vernova','powereq','','燃气轮机和电网设备，卖给电厂和电网');
+C('CAT','卡特彼勒','powereq','','柴油、燃气发电机组，机房的备用和现场发电');
+C('CEG','星座能源','gen','','美国最大的核电运营商，和微软、Meta 签了 20 年核电购电合同');
+C('VST','Vistra','gen','','德州为主的核电加燃气发电商');
+C('TLN','Talen','gen','','核电加燃气，给亚马逊的数据中心长期供电');
+C('NEE','新纪元能源','gen','','最大的风电光伏开发商，也有核电，正给谷歌重启一座核电站');
+C('OKLO','Oklo','gen','','小型核反应堆公司，还没开始发电，主打给数据中心供电');
+C('D','道明尼','grid','','弗吉尼亚电网，北弗吉尼亚是全球最大的数据中心聚集地');
+C('AEP','美国电力','grid','','覆盖俄亥俄、德州等 11 个州的电网，数据中心接电需求暴增');
+C('SO','南方电力','grid','','佐治亚等美国东南部电网，大量数据中心在建');
+C('DUK','杜克能源','grid','','卡罗来纳、佛罗里达等地电网');
+C('ANT','Anthropic','model','N:2026-11上市','做 Claude 大模型，算力租自亚马逊、谷歌、微软','2026 年 11 月 19 日在纳斯达克上市，代码 ANT；大股东包括亚马逊、谷歌，英伟达和微软也投资了它');
+C('OPENAI','OpenAI','model','P:未上市','ChatGPT 的公司，最大的算力买家之一','2026 年 6 月已秘密递表，据报道上市可能推到 2027 年；和英伟达、AMD、博通、甲骨文、微软、CoreWeave、Cerebras 都签了算力或芯片大单');
+C('SPCX','SpaceX','model','N:2026-06上市','2026 年 2 月并入 xAI：做 Grok 大模型，在孟菲斯自建 Colossus 超算');
+C('PLTR','Palantir','app','','企业和政府的 AI 平台，把大模型用到具体业务里');
+C('CRM','Salesforce','app','','企业客户管理软件，主推 AI 智能体 Agentforce');
+C('NOW','ServiceNow','app','','企业工作流软件，加了 AI 助手');
+C('ADBE','Adobe','app','','PS 等创意软件，加了 AI 生成（Firefly）');
+C('APP','AppLovin','app','','用 AI 做手游和电商的广告投放');
+B('eda','aichip','设计软件、IP');B('eda','cpu','设计软件、IP');B('eda','mobile','设计软件、IP');
+B('equip','foundry','制造设备');B('equip','memory','制造设备');B('equip','pack','封装测试设备');B('equip','cpu','英特尔自有工厂');B('equip','mobile','自有工厂买设备');
+B('mat','foundry','硅片、化学品、气体');B('mat','memory','硅片、化学品、气体');
+B('foundry','aichip','代工');B('foundry','cpu','代工');B('foundry','mobile','代工');B('foundry','device','苹果等自研芯片代工');
+B('memory','aichip','HBM');B('memory','server','内存、固态硬盘');B('memory','device','手机电脑的内存闪存');
+B('pack','aichip','封装测试');B('pack','mobile','封装测试');
+B('optic','network','光模块、连接器');B('optic','server','连接器、铜缆');B('optic','cloud','光模块、光纤');
+B('aichip','server','GPU、AI 芯片');B('aichip','network','交换芯片');B('aichip','cloud','定制芯片、GPU');
+B('cpu','server','CPU、互联、供电芯片');B('mobile','device','手机、汽车、工业芯片');
+B('server','cloud','服务器、整机柜');B('network','cloud','交换机');B('storage','cloud','硬盘、存储系统');
+B('powereq','cloud','配电、散热、发电机组');B('powereq','gen','燃气轮机');B('gen','grid','批发电力');B('gen','cloud','长期购电合同');B('grid','cloud','输电接入');
+B('cloud','model','出租算力');B('cloud','app','云服务');B('model','app','模型 API');
+E('SNPS','#aichip','设计软件');E('SNPS','#cpu','设计软件');E('SNPS','#mobile','设计软件');
+E('CDNS','#aichip','设计软件');E('CDNS','#cpu','设计软件');E('CDNS','#mobile','设计软件');
+E('ARM','NVDA','Grace/Vera CPU 架构');E('ARM','AMZN','Graviton 架构');E('ARM','GOOGL','Axion 架构');E('ARM','MSFT','Cobalt 架构');E('ARM','QCOM','手机芯片架构');E('ARM','AAPL','架构授权');
+E('ASML','TSM','EUV 光刻机');E('ASML','SAMSUNG','光刻机');E('ASML','INTC','光刻机');E('ASML','SKHY','光刻机');E('ASML','MU','光刻机');
+E('AMAT','TSM','沉积、刻蚀');E('AMAT','SAMSUNG','沉积、刻蚀');E('AMAT','INTC','沉积、刻蚀');E('AMAT','MU','沉积、刻蚀');E('AMAT','SKHY','沉积、刻蚀');
+E('LRCX','TSM','刻蚀、沉积');E('LRCX','SAMSUNG','刻蚀、沉积');E('LRCX','MU','刻蚀、沉积');E('LRCX','SKHY','刻蚀、沉积');E('LRCX','SNDK','闪存刻蚀');
+E('KLAC','TSM','检测量测');E('KLAC','SAMSUNG','检测量测');E('KLAC','INTC','检测量测');
+E('TER','#pack','测试机');E('TER','#mobile','测试机');
+E('TOKYO','TSM','涂胶显影、刻蚀');E('TOKYO','SAMSUNG','涂胶显影、刻蚀');E('TOKYO','SKHY','刻蚀、沉积');E('TOKYO','MU','刻蚀、沉积');
+E('ENTG','#foundry','高纯材料');E('ENTG','#memory','高纯材料');E('LIN','#foundry','高纯气体');E('SHINETSU','#foundry','硅片');E('SHINETSU','#memory','硅片');
+E('TSM','NVDA','代工+CoWoS 封装');E('TSM','AMD','代工+封装');E('TSM','AVGO','代工');E('TSM','MRVL','代工');E('TSM','CBRS','代工');E('TSM','QCOM','代工');E('TSM','AAPL','A/M 系列芯片');E('TSM','INTC','部分芯片外包');E('TSM','ALAB','代工');E('TSM','TSLA','AI5 芯片');
+E('SAMSUNG','TSLA','AI 芯片代工');E('SAMSUNG','NVDA','HBM');E('SAMSUNG','AMD','HBM');E('SAMSUNG','#device','内存、闪存');
+E('INTC','MSFT','18A 代工');E('GFS','#mobile','成熟制程代工');E('UMC','#mobile','成熟制程代工');
+E('SKHY','NVDA','HBM（主力）');E('SKHY','#server','内存、固态硬盘');
+E('MU','NVDA','HBM');E('MU','AMD','HBM');E('MU','#server','内存、固态硬盘');E('MU','#device','手机电脑内存');
+E('SNDK','#server','企业级固态硬盘');E('SNDK','#device','闪存');
+E('ASX','NVDA','封装测试');E('ASX','#mobile','封装测试');E('AMKR','AAPL','封装');E('AMKR','#aichip','封装测试');
+E('COHR','NVDA','光模块');E('COHR','#cloud','光模块');E('LITE','@光模块厂','激光器芯片');E('LITE','#cloud','光器件、光交换');
+E('FN','NVDA','代工光模块');E('FN','CSCO','代工');E('FN','AMZN','代工光模块');
+E('INNOLIGHT','NVDA','光模块');E('INNOLIGHT','GOOGL','光模块');
+E('GLW','#cloud','机房光纤');E('GLW','AAPL','手机玻璃');E('APH','NVDA','整机柜铜缆、连接器');E('APH','#server','连接器');E('TEL','#server','连接器');E('TEL','#device','汽车、工业连接器');
+E('NVDA','SMCI','GPU、主板');E('NVDA','DELL','GPU、主板');E('NVDA','HPE','GPU、主板');E('NVDA','HONHAI','整机柜组装');E('NVDA','QUANTA','GPU、主板');
+E('NVDA','MSFT','GPU');E('NVDA','AMZN','GPU');E('NVDA','GOOGL','GPU');E('NVDA','META','GPU');E('NVDA','ORCL','GPU');E('NVDA','CRWV','GPU');E('NVDA','NBIS','GPU');E('NVDA','SPCX','xAI 超算 GPU');
+E('AMD','MSFT','MI 系列 GPU');E('AMD','META','MI 系列 GPU');E('AMD','ORCL','MI 系列 GPU');E('AMD','OPENAI','6GW GPU 协议（2025-10）');E('AMD','DELL','GPU、EPYC CPU');E('AMD','HPE','GPU、EPYC CPU');E('AMD','SMCI','GPU、EPYC CPU');
+E('AVGO','GOOGL','TPU 定制芯片');E('AVGO','META','MTIA 定制芯片');E('AVGO','OPENAI','定制 AI 芯片（10GW 协议）');E('AVGO','ANT','谷歌 TPU 整机柜');E('AVGO','ANET','交换芯片');E('AVGO','CLS','交换芯片');
+E('MRVL','AMZN','Trainium 定制芯片');E('MRVL','MSFT','Maia 定制芯片');E('MRVL','#optic','光模块 DSP 芯片');
+E('CBRS','OPENAI','推理算力（750MW）');E('CBRS','AMZN','AWS 合作');
+E('INTC','DELL','至强 CPU');E('INTC','HPE','至强 CPU');E('INTC','SMCI','至强 CPU');E('INTC','HPQ','PC 处理器');
+E('ALAB','#server','互联芯片');E('CRDO','#cloud','有源铜缆');E('MPWR','NVDA','GPU 供电模块');E('MPWR','#server','供电芯片');
+E('QCOM','AAPL','基带（在被苹果自研替代）');E('QCOM','#device','骁龙芯片');
+E('TXN','#device','模拟芯片');E('ADI','#device','模拟芯片');E('MCHP','#device','单片机');E('NXPI','#device','汽车芯片');E('ON','TSLA','功率芯片');E('ON','#device','功率芯片');E('SWKS','AAPL','射频芯片');E('QRVO','AAPL','射频芯片');
+E('SMCI','SPCX','xAI 超算机柜');E('SMCI','#cloud','AI 服务器');E('DELL','SPCX','xAI 超算服务器');E('DELL','CRWV','整机柜');E('DELL','#cloud','AI 服务器');E('HPE','#cloud','AI 服务器');
+E('HONHAI','#cloud','整机柜');E('HONHAI','AAPL','iPhone 组装');E('QUANTA','#cloud','定制服务器');E('CLS','GOOGL','TPU 服务器、交换机');
+E('ANET','META','交换机');E('ANET','MSFT','交换机');E('CSCO','#cloud','交换机、路由器');
+E('WDC','#cloud','机械硬盘');E('STX','#cloud','机械硬盘');E('NTAP','@企业和云厂','存储系统');
+E('AAPL','@消费者','iPhone、Mac');E('HPQ','@消费者和企业','PC');E('TSLA','@消费者','电动车');
+E('VRT','#cloud','液冷、UPS、配电');E('ETN','#cloud','变压器、配电');E('GEV','#gen','燃气轮机');E('GEV','#grid','电网设备');E('CAT','#cloud','发电机组');
+E('CEG','MSFT','三哩岛核电重启，20 年购电');E('CEG','META','Clinton 核电站，20 年购电');E('VST','#cloud','核电、燃气电力');E('TLN','AMZN','核电长期供电');E('NEE','GOOGL','重启 Duane Arnold 核电站');E('NEE','#cloud','风光电力');E('OKLO','@未来的数据中心','小型核电（规划中）');
+E('D','#cloud','北弗吉尼亚机房供电');E('AEP','#cloud','机房接电');E('SO','#cloud','机房接电');E('DUK','#cloud','机房接电');
+E('MSFT','OPENAI','Azure 算力');E('MSFT','ANT','Azure 算力（300 亿美元合同）');E('MSFT','@企业和个人用户','Copilot');
+E('AMZN','ANT','AWS、Trainium 算力');E('AMZN','OPENAI','AWS 算力合同');E('GOOGL','ANT','TPU 算力');E('GOOGL','@用户','搜索、Gemini');E('META','@用户','广告、Meta AI');E('ORCL','OPENAI','星际之门数据中心');
+E('CRWV','OPENAI','GPU 算力');E('CRWV','MSFT','GPU 算力');E('CRWV','META','GPU 算力');E('NBIS','MSFT','GPU 算力');E('NBIS','META','GPU 算力');
+E('EQIX','@云厂和企业','出租机房');E('DLR','@云厂和企业','出租机房');
+E('OPENAI','MSFT','模型授权（Copilot）');E('OPENAI','@企业和个人用户','ChatGPT、API');E('ANT','PLTR','Claude（政府、企业）');E('ANT','@企业和个人用户','Claude 订阅、API');E('SPCX','@用户','Grok');
+E('PLTR','@政府和企业','AI 平台');E('CRM','@企业','Agentforce');E('NOW','@企业','AI 工作流');E('ADBE','@创作者和企业','AI 生成');E('APP','@广告主','AI 广告投放');
+const map=$('#map'),svg=$('#wires'),card=$('#card'),q=$('#q');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isTk=c=>!/^[XP]:/.test(c.m);
+const mkt=c=>c.m.replace(/^[XPN]:/,'');
+const short=c=>isTk(c)?c.id:c.n;
+const stageOf=b=>STAGES.find(s=>s.b.includes(b));
+function chip(c,gh){
+  const xo=!isTk(c),nw=c.m.startsWith('N:');
+  const base='chip'+(xo?' xo':'')+(gh?' gh':'');
+  return `<button class="${base}" data-base="${base}" data-id="${esc(c.id)}" title="${esc(c.n+'：'+c.d)}">${xo?'':`<b>${esc(c.id)}</b>`}<span>${esc(c.n)}</span>${xo?`<i>${esc(mkt(c))}</i>`:''}${nw?'<i class="nw">新</i>':''}</button>`;
+}
+let html='';
+for(const st of STAGES){
+  html+=`<section class="stage" style="grid-area:${st.id}" data-st="${st.id}"><div class="sh"><h2>${esc(st.n)}<span class="ar"></span></h2><p>${esc(st.s)}</p></div><div class="blocks">`;
+  for(const bid of st.b){
+    const bk=BLK[bid],all=Object.values(CO);
+    html+=`<div class="blk" data-b="${bid}"><button class="bh" data-b="${bid}"><b>${esc(bk.n)}</b><span>${esc(bk.d)}</span></button><div class="chips">${all.filter(c=>c.b===bid).map(c=>chip(c,false)).join('')}${all.filter(c=>c.also.includes(bid)).map(c=>chip(c,true)).join('')}</div></div>`;
+  }
+  html+='</div></section>';
+}
+map.insertAdjacentHTML('beforeend',html);
+const rel=id=>{const up=[],dn=[];for(const [a,b,l] of ED){if(b===id)up.push([a,l]);if(a===id)dn.push([b,l]);}return{up,dn}};
+function pill(n,l){
+  const lab=l?`<span>${esc(l)}</span>`:'';
+  if(n[0]==='#')return `<button class="pill" data-b="${n.slice(1)}"><b>${esc(BLK[n.slice(1)].n)}</b>${lab}</button>`;
+  if(n[0]==='@')return `<span class="pill txt"><b>${esc(n.slice(1))}</b>${lab}</span>`;
+  const c=CO[n];if(!c)return '';
+  return `<button class="pill" data-id="${esc(n)}" title="${esc(c.n)}"><b>${esc(short(c))}</b>${isTk(c)?`<span>${esc(c.n)}</span>`:''}${lab}</button>`;
+}
+function list(t,arr,cls){
+  return `<div class="rl ${cls}"><h4>${t}<em>${arr.length}</em></h4>${arr.length?`<div class="pills">${arr.map(([n,l])=>pill(n,l)).join('')}</div>`:'<p class="none">没有单独画，看所在板块的关系</p>'}</div>`;
+}
+function cardCo(c){
+  const r=rel(c.id),st=stageOf(c.b),bu=BE.filter(e=>e[1]===c.b),bd=BE.filter(e=>e[0]===c.b);
+  const tag=c.m?`<span class="mk${c.m.startsWith('N:')?' new':''}">${esc(c.m.startsWith('N:')?mkt(c):mkt(c)||c.m)}</span>`:'';
+  return `<div class="ch">${isTk(c)?`<span class="tk">${esc(c.id)}</span>`:''}<h3>${esc(c.n)}</h3>${tag}</div>`+
+  `<p class="where">${esc(st.n)} › <button class="lk" data-b="${c.b}">${esc(BLK[c.b].n)}</button>${c.also.length?'，也在 '+c.also.map(b=>`<button class="lk" data-b="${b}">${esc(BLK[b].n)}</button>`).join('、'):''}</p>`+
+  `<p class="desc">${esc(c.d)}</p>`+list('上游：它从谁那里买',r.up,'up')+list('下游：它卖给谁',r.dn,'dn')+
+  `<p class="x">${c.x?esc(c.x)+'<br>':''}整块来看，上游是 ${bu.map(e=>`<button class="lk" data-b="${e[0]}">${esc(BLK[e[0]].n)}</button>`).join('、')||'—'}；下游是 ${bd.map(e=>`<button class="lk" data-b="${e[1]}">${esc(BLK[e[1]].n)}</button>`).join('、')||esc((BLK[c.b].end||['—'])[0])}。</p>`;
+}
+function cardBk(bid){
+  const b=BLK[bid],st=stageOf(bid),all=Object.values(CO);
+  const mem=all.filter(c=>c.b===bid).concat(all.filter(c=>c.also.includes(bid)));
+  const up=BE.filter(e=>e[1]===bid).map(e=>['#'+e[0],e[2]]);
+  const dn=BE.filter(e=>e[0]===bid).map(e=>['#'+e[1],e[2]]).concat(b.end?[['@'+b.end[0],b.end[1]]]:[]);
+  return `<div class="ch"><h3>${esc(b.n)}</h3><span class="mk">板块</span></div><p class="where">${esc(st.n)}</p><p class="desc">${esc(b.d)}</p>`+
+  `<div class="rl"><h4>这块有哪些公司<em>${mem.length}</em></h4><div class="pills">${mem.map(c=>pill(c.id,'')).join('')}</div></div>`+list('上游板块',up,'up')+list('下游',dn,'dn');
+}
+let sel={t:'c',id:'NVDA'},hits=new Set();
+const nodeEl=n=>n[0]==='#'?map.querySelector(`.blk[data-b="${n.slice(1)}"] .bh`):n[0]==='@'?null:map.querySelector(`.chip[data-id="${n}"]:not(.gh)`);
+function apply(){
+  const up=new Set(),dn=new Set(),bup=new Set(),bdn=new Set();let inb=null;
+  if(sel.t==='c'){const r=rel(sel.id);r.up.forEach(([n])=>n[0]==='#'?bup.add(n.slice(1)):up.add(n));r.dn.forEach(([n])=>n[0]==='#'?bdn.add(n.slice(1)):dn.add(n));}
+  else{inb=sel.id;BE.forEach(([a,b])=>{if(b===inb)bup.add(a);if(a===inb)bdn.add(b);});}
+  map.querySelectorAll('.chip').forEach(el=>{
+    const id=el.dataset.id,b=el.closest('.blk').dataset.b;let k='';
+    if(sel.t==='c'&&id===sel.id)k='sel';else if(up.has(id)&&dn.has(id))k='both';else if(up.has(id))k='up';else if(dn.has(id))k='dn';
+    else if(b!==inb&&!bup.has(b)&&!bdn.has(b))k='dim';
+    el.className=el.dataset.base+(k?' '+k:'')+(hits.has(id)?' hit':'');
+  });
+  map.querySelectorAll('.blk').forEach(el=>{const b=el.dataset.b;el.className='blk'+(b===inb?' bsel':bup.has(b)?' bup':bdn.has(b)?' bdn':'');});
+  card.innerHTML=sel.t==='c'?cardCo(CO[sel.id]):cardBk(sel.id);
+  draw();
+}
+function pth(S,T,stk){
+  const sc=S.x+S.w/2,tc=T.x+T.w/2;let x1,y1,x2,y2;
+  if(stk&&Math.abs(S.y-T.y)>Math.max(S.h,T.h)){
+    x1=sc;x2=tc;if(S.y<T.y){y1=S.y+S.h;y2=T.y;}else{y1=S.y;y2=T.y+T.h;}
+    const d=(y2-y1)*.5;return `M${x1},${y1} C${x1},${y1+d} ${x2},${y2-d} ${x2},${y2}`;
+  }
+  y1=S.y+S.h/2;y2=T.y+T.h/2;
+  if(Math.abs(sc-tc)<40){x1=S.x;x2=T.x;const k=Math.min(60,20+Math.abs(y2-y1)*.15);return `M${x1},${y1} C${x1-k},${y1} ${x2-k},${y2} ${x2},${y2}`;}
+  if(sc<tc){x1=S.x+S.w;x2=T.x;}else{x1=S.x;x2=T.x+T.w;}
+  const d=(x2-x1)*.5;return `M${x1},${y1} C${x1+d},${y1} ${x2-d},${y2} ${x2},${y2}`;
+}
+const mk=(id,c)=>`<marker id="${id}" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(${c})"/></marker>`;
+function draw(){
+  const W=map.clientWidth,H=map.clientHeight;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  if(innerWidth<600){svg.innerHTML='';return;}
+  const m=map.getBoundingClientRect(),R=el=>{const r=el.getBoundingClientRect();return{x:r.left-m.left,y:r.top-m.top,w:r.width,h:r.height}};
+  const stk=matchMedia('(max-width:1239px)').matches,segs=[];
+  const me=nodeEl(sel.t==='c'?sel.id:'#'+sel.id);if(!me){svg.innerHTML='';return;}
+  const pairs=sel.t==='c'?[...rel(sel.id).up.map(([n])=>[n,'u']),...rel(sel.id).dn.map(([n])=>[n,'d'])]
+    :[...BE.filter(e=>e[1]===sel.id).map(e=>['#'+e[0],'u']),...BE.filter(e=>e[0]===sel.id).map(e=>['#'+e[1],'d'])];
+  for(const [n,k] of pairs){const el=nodeEl(n);if(!el)continue;segs.push(k==='u'?[R(el),R(me),k]:[R(me),R(el),k]);}
+  svg.innerHTML=`<defs>${mk('wu','--up')}${mk('wd','--dn')}</defs>`+segs.map(([S,T,k])=>`<path d="${pth(S,T,stk)}" style="stroke:var(--${k==='u'?'up':'dn'})" marker-end="url(#w${k})"/>`).join('');
+}
+function select(s){
+  if(s.t==='c'&&!CO[s.id])return;if(s.t==='b'&&!BLK[s.id])return;
+  sel=s;apply();try{history.replaceState(null,'','#'+(s.t==='c'?s.id:'b-'+s.id));}catch(e){}
+}
+function onClick(e){
+  const t=e.target.closest('[data-id],[data-b]');if(!t||t.classList.contains('txt'))return;
+  if(t.dataset.id)select({t:'c',id:t.dataset.id});else select({t:'b',id:t.dataset.b});
+}
+map.addEventListener('click',onClick);card.addEventListener('click',onClick);
+q.addEventListener('input',()=>{
+  const v=q.value.trim().toLowerCase();
+  hits=new Set(v?Object.values(CO).filter(c=>c.id.toLowerCase().includes(v)||c.n.toLowerCase().includes(v)).map(c=>c.id):[]);
+  apply();
+});
+q.addEventListener('keydown',e=>{if(e.key==='Enter'&&hits.size){select({t:'c',id:[...hits][0]});}});
+function fromHash(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  if(h.startsWith('b-')&&BLK[h.slice(2)])sel={t:'b',id:h.slice(2)};else if(CO[h])sel={t:'c',id:h};
+}
+fromHash();apply();
+addEventListener('hashchange',()=>{fromHash();apply();});
+const ro=new ResizeObserver(()=>draw());ro.observe(map);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>draw());
+}
+</script>
+</body>
+</html>
